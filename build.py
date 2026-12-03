@@ -14,6 +14,7 @@ SITE = os.path.join(ROOT, 'site')
 DOMAIN = os.environ.get('SITE_URL', 'https://hansungshowcase.example')  # TODO: 실제 도메인
 OPEN_WEEK = int(os.environ.get('OPEN_WEEK', '1'))
 START = date(2026, 11, 2)  # 1주차 월요일 — TODO: 실제 오픈일
+OPEN_ALL = date(2026, 12, 3)  # 사용자 지시로 남은 주차를 이 날 한 번에 공개 — 이 날 뒤로 잡혀 있던 글의 날짜는 이 날로 (미래 날짜 글이 생기지 않게)
 PHONE = '031-986-2458'
 UPDATED = '2026-11-24'  # title·description 형식을 바꾼 날 → sitemap lastmod·dateModified (글 날짜가 더 늦으면 글 날짜)
 # 플로팅 바로가기 (네이버 블로그 hansung_01 프로필·글에 걸린 링크)
@@ -40,7 +41,7 @@ LANDING_IMGS = {im['n']: im for im in json.load(open(os.path.join(ROOT, 'images.
 slug = lambda d: re.sub(r'[^0-9A-Za-z가-힣]+', '-', d['kw']).strip('-')
 for d in POSTS:
     d['slug'] = slug(d)
-    d['date'] = (START + timedelta(days=(d['week'] - 1) * 7 + (d['no'] % 5))).isoformat()
+    d['date'] = min(START + timedelta(days=(d['week'] - 1) * 7 + (d['no'] % 5)), OPEN_ALL).isoformat()
     d['imgs'] = IMG.get(str(d['case']['source']), []) + [i for r in ASSIGN.get(str(d['no']), {}).get('refs', []) for i in IMG.get(str(r), [])[:4]]
 # 사진이 6장 미만이면 같은 카테고리 다른 글 사진으로 채운다(번호로 고정 선택)
 POOL = {}
